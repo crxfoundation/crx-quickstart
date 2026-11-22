@@ -13,7 +13,21 @@ rfq = maker.test_request()
 print(rfq.pair, rfq.side, rfq.notional, rfq.reference_rate)
 
 # maker.send_quote(rfq, rate)
-q = maker.send_quote(rfq, rfq.reference_rate)
+from decimal import Decimal
+
+def price(rfq):
+    if rfq.pair != "USD/MXN" or rfq.notional is None:
+        return None
+    mid = rfq.reference_rate
+    if mid is None:
+        return None
+    if rfq.side == "sell":
+        return mid + Decimal("0.001")
+    if rfq.side == "buy":
+        return mid - Decimal("0.001")
+    return None
+
+q = maker.send_quote(rfq, price(rfq))
 print(q.rate)
 
 # maker.confirm(quote)
