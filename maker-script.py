@@ -16,7 +16,7 @@ print(rfq.pair, rfq.side, rfq.notional, rfq.reference_rate)
 from decimal import Decimal
 
 def price(rfq):
-    if rfq.pair != "USD/MXN" or rfq.notional is None:
+    if rfq.notional is None:
         return None
     mid = rfq.reference_rate
     if mid is None:

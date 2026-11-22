@@ -86,7 +86,7 @@ Deposit validated.
 
 ## Request a test RFQ
 
-Request a 100 USD test RFQ after the deposit counts. The default pair is USD/MXN. To use USD/BRL or USD/PHP, pass it as `pair` to `maker.test_request()` and set `price()` to quote that pair.
+Request a 100 USD test RFQ after the deposit counts. The default pair is USD/MXN. To use USD/BRL or USD/PHP, pass it as `pair` to `maker.test_request()`; the `price()` below quotes all three.
 
 Run multiple tests per day as capacity allows. Request a new RFQ after the quote is accepted or the prior request expires. If the API returns `503` with “Test capacity is in use”, request again after an open test settles.
 
@@ -114,7 +114,7 @@ This test function applies a spread to the RFQ's current reference rate. For liv
 from decimal import Decimal
 
 def price(rfq):
-    if rfq.pair != "USD/MXN" or rfq.notional is None:
+    if rfq.notional is None:
         return None
     mid = rfq.reference_rate
     if mid is None:
