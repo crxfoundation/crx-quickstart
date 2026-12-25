@@ -107,7 +107,7 @@ QuoteRequest ([`20-quote-request.fix`](examples/20-quote-request.fix)):
 
 Answer: QuoteStatusReport (AI) 297 = 10 at once ([`21-quote-status-pending.fix`](examples/21-quote-status-pending.fix)).
 
-Then CRX sends the best Quote (S), 5 to 20 s after the R. The rate is in OfferPx (133) when the taker buys, and in BidPx (132) when the taker sells ([`22a-quote-to-engine.fix`](examples/22a-quote-to-engine.fix)):
+Then CRX sends the Quote (S), 5 to 20 s after the R. The rate is in OfferPx (133) when the taker buys, and in BidPx (132) when the taker sells ([`22a-quote-to-engine.fix`](examples/22a-quote-to-engine.fix)):
 
 ```text
 8=FIX.4.4|9=262|35=S|49=CRX-TRD|56=TKR1|34=4|52=20261026-09:33:21.054|131=RFQ-000201|117=959bbc1a-7496-82e8-af14-38c826bae7c3|537=1|55=USD/MXN|167=FXNDF|541=20261127|1079=18:00:00Z|54=1|38=1000000|64=20261127|15=USD|133=18.4753|62=20261026-09:35:15.781|60=20261026-09:33:21.048|10=209|

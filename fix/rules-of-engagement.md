@@ -989,7 +989,7 @@ CRX answers with [`38-exec-sign-refusal.fix`](examples/38-exec-sign-refusal.fix)
 Taker:
 
 1. Request: send QuoteRequest (R). CRX answers at once with QuoteStatusReport (AI) 297 = 10 (Pending).
-2. Quote: CRX collects maker quotes. Then it sends one Quote (S), the best one, or QuoteRequestReject (AG). No second S follows when the S expires. The answer comes 5 s to 20 s after the R. A BusinessMessageReject (j) with code `RATE_LIMITED` or `SERVICE_UNAVAILABLE` also ends the R.
+2. Quote: CRX collects maker quotes. Then it sends one Quote (S) or QuoteRequestReject (AG). No second S follows when the S expires. The answer comes 5 s to 20 s after the R. A BusinessMessageReject (j) with code `RATE_LIMITED` or `SERVICE_UNAVAILABLE` also ends the R.
 3. Accept or pass: before ValidUntilTime (62), send QuoteResponse (AJ). 694 = 1 accepts. 694 = 6 passes.
 4. Confirm: CRX sends ExecutionReport (8) 150 = A (Pending New) within 100 ms of the accept. Then it sends 150 = 0 (New) when it takes the accept.
 5. Fill: CRX sends 8 150 = F when the trade opens on Ethereum. It sends 8 150 = 8 when the trade does not open.
@@ -1016,7 +1016,7 @@ Taker                          CRX                              Maker
   |                              | 3. R QuoteRequest -------------> |
   |                              | <---- 4. S Quote, signed (< 5 s) |
   |                              | 5. AI 297=0 -------------------> |
-  | <----- 6. S Quote (best one) |                                  |
+  | <----- 6. S Quote            |                                  |
 ```
 
 - A maker does not learn the taker on R. A taker does not learn the maker on S or AI.
@@ -1274,7 +1274,7 @@ Samples: [`21-quote-status-pending.fix`](examples/21-quote-status-pending.fix), 
 
 ### 7.8 Quote (S), CRX to taker
 
-CRX gives the taker the best quote for its RFQ. Accept it with QuoteResponse (AJ) 694 = 1 before ValidUntilTime (62), or pass with 694 = 6.
+CRX gives the taker one quote for its RFQ. Accept it with QuoteResponse (AJ) 694 = 1 before ValidUntilTime (62), or pass with 694 = 6.
 
 | Tag | Name | Req | Type | Values and notes |
 |---|---|---|---|---|
@@ -1922,7 +1922,7 @@ SEQ_NUM_TOO_LOW: MsgSeqNum too low, expecting 20 but received 17. (trace <id>)
 - The R tells the maker the taker's side. The maker prices that side only.
 - Submit by ExpireTime (126). CRX decides whether collection is still open. A late quote gets AI 297 = 5, code `QUOTE_WINDOW_CLOSED`. See [Timing](#58-timing).
 - A later Quote (S) on the same R replaces the earlier quote of the maker. See [Quote (S), maker to CRX](#714-quote-s-maker-to-crx).
-- The taker receives one quote: the best rate for its side. When two rates are equal, the earlier quote wins.
+- The taker receives one quote.
 - CRX sends no other quote when the first one expires.
 - A maker quote that does not win ends with AI 297 = 7, code `QUOTE_EXPIRED`, at the quote end. CRX does not tell a maker which quote won.
 - CRX does not select a quote that is too far from the market price.
