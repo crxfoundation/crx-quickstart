@@ -52,8 +52,9 @@ for p in maker.positions():
           p.settles_at, p.unrealized_pnl)
 
 # maker.withdraw(amount=None)
-w = maker.withdraw(50)  # maker.withdraw() withdraws all free collateral
-print(w.amount, w.status)
+# A new deposit can be withdrawn after the next hourly check. withdraw() withdraws all free collateral.
+print(f"To withdraw 50 USDC, run this after {maker.next_check():%Y-%m-%d %H:%M} UTC:")
+print("""python -c 'import crx; print(crx.Client(network="mainnet", allow_mainnet=True).withdraw(50).status)'""")
 
 # More calls: call one after the steps.
 

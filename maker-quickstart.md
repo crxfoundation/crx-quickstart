@@ -37,7 +37,7 @@ def quote_live(price):
     return maker.quote_live(price, seconds=3600)
 ```
 
-To complete your first trade easily in a few minutes, install the SDK, replace /path/to/wallet.key with the path to your key file, and copy and paste the full Quickstart script. The script will deposit 100 USDC to the CRX Margin account, trigger CRX to send out a trade request, respond with a quote from your address, and withdraw remaining collateral. For step-by-step instructions, see below.
+To complete your first trade easily in a few minutes, install the SDK, replace /path/to/wallet.key with the path to your key file, and copy and paste the full Quickstart script. The script will deposit 100 USDC to the CRX Margin account, trigger CRX to send out a trade request, respond with a quote from your address, and print the command that withdraws 50 USDC. For step-by-step instructions, see below.
 
 ## Set up
 
@@ -68,7 +68,7 @@ Client ready.
 
 ## Deposit
 
-Deposit USDC from the account wallet as collateral; it counts in free collateral once CRX validates it. The script stops before the deposit when the pair takes no test request. If the test request is refused after the deposit, request it again, or withdraw the deposit with `maker.withdraw()` after the next hourly check.
+Deposit USDC from the account wallet as collateral; it counts in free collateral once CRX validates it. The script stops before the deposit when the pair takes no test request. If the test request is refused after the deposit, request it again with `maker.test_request()`, or withdraw the deposit with `maker.withdraw()` after the next hourly check.
 
 ```python
 # maker.market(pair)
@@ -183,12 +183,13 @@ Positions read.
 
 ## Withdraw
 
-Withdraw free collateral to the account wallet; withdrawal approval time is 60 minutes.
+Withdraw free collateral to the account wallet; withdrawal approval time is 60 minutes. A new deposit can be withdrawn after the next hourly check, so the script prints the command to run then.
 
 ```python
 # maker.withdraw(amount=None)
-w = maker.withdraw(50)  # maker.withdraw() withdraws all free collateral
-print(w.amount, w.status)
+# A new deposit can be withdrawn after the next hourly check. withdraw() withdraws all free collateral.
+print(f"To withdraw 50 USDC, run this after {maker.next_check():%Y-%m-%d %H:%M} UTC:")
+print("""python -c 'import crx; print(crx.Client(network="mainnet", allow_mainnet=True).withdraw(50).status)'""")
 ```
 
 ```crx-trade-complete
