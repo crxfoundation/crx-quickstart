@@ -68,7 +68,7 @@ Client ready.
 
 ## Deposit
 
-Deposit USDC from the account wallet as collateral; it counts in free collateral once CRX validates it. The script stops before the deposit when the pair takes no test request. If the test request is refused after the deposit, request it again with `maker.test_request()`, or withdraw the deposit with `maker.withdraw()` after the next hourly check.
+Deposit USDC from the account wallet as collateral; it counts in free collateral once CRX validates it. The script stops before the deposit when the pair takes no test request. If the test request is refused after the deposit, request it again with `maker.test_request()`, or withdraw the deposit with `maker.withdraw()` after the next hourly check. Do not run the full script again: it makes a new deposit.
 
 ```python
 # maker.market(pair)
@@ -183,7 +183,7 @@ Positions read.
 
 ## Withdraw
 
-Withdraw free collateral to the account wallet; withdrawal approval time is 60 minutes. A new deposit can be withdrawn after the next hourly check, so the script prints the command to run then.
+Withdraw free collateral to the account wallet; withdrawal approval time is 60 minutes. A new deposit can be withdrawn after the next hourly check, so the script prints the command to run then. Run it in the same folder. If it is refused because the deposit has not settled, run it again after the following check.
 
 ```python
 # maker.withdraw(amount=None)

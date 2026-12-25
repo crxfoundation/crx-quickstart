@@ -45,7 +45,7 @@ Client ready.
 
 ## Deposit
 
-Deposit USDC from the account wallet as collateral; it counts in free collateral once CRX validates it. The script first prints the settlement time of the trade, and stops before the deposit when the pair has none. If no quote arrives or the quote is refused after the deposit, request it again with `c.quote()`, or withdraw the deposit with `c.withdraw()` after the next hourly check.
+Deposit USDC from the account wallet as collateral; it counts in free collateral once CRX validates it. The script first prints the settlement time of the trade, and stops before the deposit when the pair has none. If no quote arrives or the quote is refused after the deposit, request it again with `c.quote()`, or withdraw the deposit with `c.withdraw()` after the next hourly check. Do not run the full script again: it makes a new deposit.
 
 ```python
 # c.market(pair)
@@ -125,7 +125,7 @@ Positions read.
 
 ## Withdraw
 
-Withdraw free collateral to the account wallet; withdrawal approval time is 60 minutes. A new deposit can be withdrawn after the next hourly check, so the script prints the command to run then.
+Withdraw free collateral to the account wallet; withdrawal approval time is 60 minutes. A new deposit can be withdrawn after the next hourly check, so the script prints the command to run then. Run it in the same folder. If it is refused because the deposit has not settled, run it again after the following check.
 
 ```python
 # c.withdraw(amount=None)
