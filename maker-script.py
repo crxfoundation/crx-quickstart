@@ -1,8 +1,20 @@
 import crx
+from datetime import datetime, timedelta, timezone
 
 # Reads CRX_WALLET_PK_FILE (or CRX_WALLET_PK).
 # crx.Client(network="mainnet", allow_mainnet=True)
 maker = crx.Client(network="mainnet", allow_mainnet=True)
+
+# maker.market(pair)
+try:
+    market = maker.market("USD/MXN")
+except crx.CrxError as e:
+    raise SystemExit(f"No deposit was made: {e}")
+now = datetime.now(timezone.utc)
+start, end = market.next_long_close or (now, now)
+# The test trade settles 75 minutes after the test request.
+if market.paused or (start <= now + timedelta(minutes=90) and now + timedelta(minutes=75) < end):
+    raise SystemExit("No deposit was made: USD/MXN takes no test request at this time.")
 
 # maker.deposit(amount)
 d = maker.deposit(100)  # returns once CRX validates the deposit

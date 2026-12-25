@@ -54,6 +54,7 @@ chmod 600 /path/to/wallet.key
 
 ```python
 import crx
+from datetime import datetime, timedelta, timezone
 
 # Reads CRX_WALLET_PK_FILE (or CRX_WALLET_PK).
 # crx.Client(network="mainnet", allow_mainnet=True)
@@ -67,9 +68,20 @@ Client ready.
 
 ## Deposit
 
-Deposit USDC from the account wallet as collateral; it counts in free collateral once CRX validates it.
+Deposit USDC from the account wallet as collateral; it counts in free collateral once CRX validates it. The script stops before the deposit when the pair takes no test request. If the test request is refused after the deposit, request it again, or withdraw the deposit with `maker.withdraw()` after the next hourly check.
 
 ```python
+# maker.market(pair)
+try:
+    market = maker.market("USD/MXN")
+except crx.CrxError as e:
+    raise SystemExit(f"No deposit was made: {e}")
+now = datetime.now(timezone.utc)
+start, end = market.next_long_close or (now, now)
+# The test trade settles 75 minutes after the test request.
+if market.paused or (start <= now + timedelta(minutes=90) and now + timedelta(minutes=75) < end):
+    raise SystemExit("No deposit was made: USD/MXN takes no test request at this time.")
+
 # maker.deposit(amount)
 d = maker.deposit(100)  # returns once CRX validates the deposit
 print("Validated" if d.counted else d.status, maker.balance().free)
