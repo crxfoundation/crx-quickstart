@@ -45,15 +45,27 @@ Client ready.
 
 ## Deposit
 
-Deposit USDC from the account wallet as collateral; it counts in free collateral once CRX validates it.
+Deposit USDC from the account wallet as collateral; it counts in free collateral once CRX validates it. The script first prints the settlement time of the trade, and stops before the deposit when the pair has none. If the quote is refused after the deposit, request it again, or withdraw the deposit with `c.withdraw()` after the next hourly check.
 
 ```python
+# c.market(pair)
+try:
+    market = c.market("USD/MXN")
+except crx.CrxError as e:
+    raise SystemExit(f"No deposit was made: {e}")
+settles = market.next_valid_end(2 * 60 * 60)  # the next time that settles, 2 hours ahead or later
+latest = datetime.now(timezone.utc) + timedelta(seconds=market.max_tenor_s or 0)
+if market.paused or settles > latest:
+    raise SystemExit("No deposit was made: USD/MXN has no settlement time open to a new trade.")
+print(f"Settlement time: {settles:%Y-%m-%d %H:%M} UTC")
+
 # c.deposit(amount)
 d = c.deposit(100)  # returns once CRX validates the deposit
 print("Validated" if d.counted else d.status, c.balance().free)
 ```
 
 ```output
+Settlement time: 2026-12-28 17:00 UTC
 Validated 100.000000
 ```
 
@@ -68,7 +80,6 @@ Request a quote by setting the trade parameters: pair, side, notional and settle
 
 ```python
 # c.quote(pair="USD/MXN" | "USD/BRL" | "USD/PHP" | "USD/INR" | "BTC/USD" | "EUR/USD", side="buy" | "sell", notional=USD 100 to 10_000_000 | BTC or EUR in c.markets() limits, settles=aware datetime | "YYYY-MM-DDTHH:MMZ" | Unix seconds)
-settles = datetime.now(timezone.utc) + timedelta(hours=2)
 q = c.quote("USD/MXN", "buy", 100, settles=settles)
 print(q.pair, q.side, q.notional, q.rate, q.settles_at, q.closes_at)
 ```
